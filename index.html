@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>喫茶しゅわしゅわ</title>
+<meta name="claude:search" content="架空の純喫茶「喫茶しゅわしゅわ」のウェブサイト。シロップ、トッピング、炭酸の強さを選んでクリームソーダを作り、メニューの料理と一緒にトレイに載せて合計を確認できる。選んだ味でページ全体の色が変わる、ポップなイラスト調のカフェサイト。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* 味（JSが--bg/--a/--bを差し替え）でページ全体の色が変わる設計 */
+:root{color-scheme:light dark;--bgL:#8fdcf5;--bgD:#0b3a55;--a:#5fd0f2;--b:#0a74c4;
+--bg:light-dark(var(--bgL),var(--bgD));--ink:light-dark(#14233d,#f5f8fc);--card:light-dark(#fff,#14233d);--red:#d9213b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;transition:background .5s}
+h1,h2,h3{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;font-weight:400;line-height:1.25;margin:0}
+h2{font-size:clamp(26px,4vw,38px)}h3{font-size:18px}p{margin:0}
+.band{padding:clamp(36px,6vw,76px) max(16px,calc((100% - 1160px)/2),4vw)}
+button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;color:inherit;min-height:44px;border:0;border-radius:99px;padding:10px 18px;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go{background:var(--red);color:#fff}.go:hover{background:#b8152d}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(16px,calc((100% - 1160px)/2),4vw);background:var(--bg);transition:background .5s}
+header>a{font:20px "Mochiy Pop One",sans-serif}
+header a{color:inherit;text-decoration:none}
+nav{display:flex;gap:4px}nav a{padding:10px 12px;font-weight:700;border-radius:99px}nav a:hover{background:var(--card)}
+@media(max-width:560px){header>a{font-size:16px}nav a{padding:10px 7px;font-size:14px}}
+</style>
+<header><a href="#top">喫茶しゅわしゅわ</a><nav aria-label="メイン"><a href="#menu">メニュー</a><a href="#tray">トレイ<span id="count"></span></a><a href="#shop">お店</a></nav></header>
+
+<style>
+#top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:center;padding-top:12px;padding-bottom:0}
+#top h1{font-size:clamp(32px,5.2vw,52px);line-height:1.2;margin-bottom:12px}
+#glass{display:block;width:100%;max-height:76vh;cursor:pointer;touch-action:manipulation}
+fieldset{border:0;padding:0;margin:18px 0 0}legend,.lab{font-weight:700;padding:0;margin-bottom:6px;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{background:var(--card);display:flex;align-items:center;gap:8px;padding:8px 14px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.opts i{width:18px;height:18px;border-radius:50%}
+input[type=range]{width:100%;max-width:340px;height:44px;accent-color:var(--red);margin:0}
+.make{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:14px 0 28px}
+.make b{font-size:22px}
+.bub{animation:up var(--t) linear var(--d) infinite}
+@keyframes up{from{transform:translateY(0);opacity:0}12%{opacity:.85}88%{opacity:.85}to{transform:translateY(-330px);opacity:0}}
+.wob{animation:wob .45s ease-out;transform-origin:50% 95%}
+@keyframes wob{25%{transform:rotate(-2.5deg)}60%{transform:rotate(2deg)}}
+@media(max-width:620px){#top{grid-template-columns:minmax(0,1fr)}#glass{order:-1;max-height:46vh}#top h1{font-size:32px}}
+</style>
+<main>
+<section class="band" id="top">
+<div>
+<h1>今日の気分を、<br>ソーダにする。</h1>
+<p>味を選ぶと、お店の色も変わります。グラスをつつくと、しゅわっとします。</p>
+<fieldset><legend>シロップ</legend><div class="opts" id="flavors"></div></fieldset>
+<fieldset><legend>トッピング</legend><div class="opts" id="tops"></div></fieldset>
+<fieldset><label class="lab" for="fizz">炭酸の強さ：<span id="fizzName"></span></label><input type="range" id="fizz" min="0" max="3" step="1"></fieldset>
+<div class="make"><b id="price"></b><button class="go" id="addSoda">トレイに載せる</button></div>
+</div>
+<svg id="glass" viewBox="0 0 440 600" role="img" aria-label="選んだ味のクリームソーダ">
+<defs>
+<linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--a);transition:stop-color .5s"/><stop offset="1" style="stop-color:var(--b);transition:stop-color .5s"/></linearGradient>
+<clipPath id="in"><path d="M104 178H336L308 500Q305 526 280 526H160Q135 526 132 500Z"/></clipPath>
+<clipPath id="scoop"><path d="M128 178C118 92 168 58 220 58S322 92 312 178Q220 204 128 178Z"/></clipPath>
+</defs>
+<ellipse cx="220" cy="570" rx="190" ry="26" fill="#fff"/><ellipse cx="220" cy="565" rx="150" ry="17" fill="#14233d" opacity=".16"/>
+<g id="cup">
+<g id="straw"><path d="M322 8L232 480" stroke="#fff" stroke-width="17" stroke-linecap="round"/><path d="M322 8L232 480" stroke="#d9213b" stroke-width="17" stroke-dasharray="15 19"/></g>
+<path d="M90 148H350L320 506Q316 542 282 542H158Q124 542 120 506Z" fill="#fff" opacity=".45"/>
+<g clip-path="url(#in)">
+<rect x="90" y="178" width="260" height="360" fill="url(#liq)" opacity=".93"/>
+<g fill="#fff" opacity=".5"><rect x="128" y="205" width="78" height="78" rx="15" transform="rotate(-14 167 244)"/><rect x="228" y="212" width="82" height="82" rx="15" transform="rotate(17 269 253)"/><rect x="172" y="292" width="74" height="74" rx="15" transform="rotate(32 209 329)"/></g>
+<g fill="#fff" opacity=".55"><path d="M139 222l44-11 3 10-44 11z"/><path d="M252 226l40 12-3 10-40-12z"/></g>
+<g id="bubs" fill="#fff"></g>
+<path d="M280 170H345L305 540H262Z" fill="#14233d" opacity=".12"/>
+</g>
+<g id="ice"><path d="M128 178C118 92 168 58 220 58S322 92 312 178Q300 200 280 186Q262 214 238 190Q216 216 194 190Q172 208 158 186Q138 200 128 178Z" fill="#fff6dc"/><g clip-path="url(#scoop)"><path d="M262 50C300 110 290 160 226 194H330V50Z" fill="#efd9a4"/><path d="M152 128Q168 86 208 78" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/></g></g>
+<g id="cherry"><path d="M196 46Q204 8 246 4" stroke="#4d6b2c" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="192" cy="62" r="25" fill="#d9213b"/><path d="M205 41A25 25 0 0 1 176 81A28 28 0 0 0 205 41Z" fill="#96102a"/><circle cx="183" cy="53" r="6" fill="#fff" opacity=".85"/></g>
+<g id="cookie"><path d="M92 150L58 58Q74 40 98 44L146 140Z" fill="#dc9a4e"/><path d="M98 44L146 140L128 144L84 45Z" fill="#b8742f"/><path d="M68 84l46-18M78 112l50-20" stroke="#9c5c20" stroke-width="4"/></g>
+<path d="M90 148H350L320 506Q316 542 282 542H158Q124 542 120 506Z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M118 206L138 470" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".8"/>
+</g></svg>
+</section>
+
+<style>
+#menu{background:var(--card)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}
+#menu .opts button{background:var(--bg)}#menu .opts button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 24px}
+#list svg{display:block;width:100%;background:var(--bg);border-radius:22px;transition:background .5s;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}.row b{font-size:20px}
+.row button{background:var(--ink);color:var(--card)}
+</style>
+<section class="band" id="menu"><div class="head"><h2>ソーダのおとも</h2><div class="opts" id="cats"></div></div><div id="list"></div></section>
+
+<style>
+#tray{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px 56px}
+#tray :focus-visible{outline-color:#fff}
+#total{font:clamp(44px,7vw,72px)/1.2 "Mochiy Pop One",sans-serif;display:block;margin:10px 0}
+#items{list-style:none;margin:0;padding:0}
+#items li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0;border-bottom:2px solid #ffffff55}
+#items li>span:first-child{flex:1 1 170px}#items small{display:block;font-size:14px}
+.qty{display:flex;align-items:center;gap:10px}.qty button{width:44px;padding:0;background:#fff;color:#a51028;font-size:20px}
+.pay{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.pay button{background:#fff;color:#a51028}.pay #clear{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+@media(max-width:620px){#tray{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="tray"><div><h2>あなたのトレイ</h2><output id="total"></output><div class="pay"><button id="order">注文する</button><button id="clear">空にする</button></div><p id="msg" role="status"></p></div><ul id="items"></ul></section>
+
+<style>
+#shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 56px;align-items:start}
+.hrs{display:grid;gap:10px;margin-top:16px}.hrs div{display:grid;grid-template-columns:3em minmax(0,1fr);align-items:center}
+.hrs span{background:var(--card);border-radius:99px;padding:6px 16px}.hrs .now span{background:var(--red);color:#fff}
+#open{font:clamp(24px,3.4vw,34px)/1.4 "Mochiy Pop One",sans-serif;margin:12px 0}
+footer{background:#14233d;color:#fff;padding:24px max(16px,calc((100% - 1160px)/2),4vw);font-size:14px}
+</style>
+<section class="band" id="shop"><div><h2>お店のこと</h2><p id="open"></p><p>窓ぎわに四席、カウンターに六席。ひとりでも、長居でも。水曜日はシロップを仕込む日なので、お休みです。</p></div><div><h3>営業時間</h3><div class="hrs" id="hrs"></div></div></section>
+</main>
+<footer>喫茶しゅわしゅわは架空のお店です。メニュー、価格、営業時間はすべてサンプルです。</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id), yen=n=>'¥'+n.toLocaleString('ja-JP');
+const F=[['ブルーハワイ','#5fd0f2','#0a74c4','#8fdcf5','#0b3a55'],['いちご','#ff9db0','#e0284f','#ffbfca','#5a1730'],['レモン','#fff08a','#f2b200','#ffe873','#4d3b05'],['メロン','#a5ec7c','#1f9e4b','#bdf0a0','#12422a'],['ぶどう','#c9a2f2','#6a35b5','#dcc6f7','#34205c']];
+const T=[['ice','バニラアイス',120],['cherry','さくらんぼ',50],['cookie','ウエハース',60],['straw','ストロー',0]];
+const Z=['なし','微炭酸','ふつう','強炭酸'];
+const plate='<ellipse cx="150" cy="150" rx="112" ry="24" fill="#14233d" opacity=".15"/><ellipse cx="150" cy="142" rx="110" ry="24" fill="#fff"/><ellipse cx="150" cy="139" rx="82" ry="15" fill="#e3e9f0"/>';
+const M=[
+['固めプリン','あまいもの',480,'たまご多め。スプーンが立つくらいの固さ。','<path d="M108 70H192L212 136Q150 156 88 136Z" fill="#f8cf62"/><path d="M176 70H192L212 136Q198 143 180 146Z" fill="#dda63a"/><path d="M106 72Q150 52 194 72L199 92Q188 104 178 90Q166 112 152 92Q138 106 126 91Q112 104 101 90Z" fill="#7a3510"/><circle cx="150" cy="54" r="12" fill="#d9213b"/>'],
+['ホットケーキ','あまいもの',650,'注文が入ってから焼く二段重ね。焼き時間は約15分。','<path d="M76 112V132Q150 158 224 132V112Z" fill="#f6d68e"/><ellipse cx="150" cy="112" rx="74" ry="19" fill="#c97a2e"/><path d="M80 86V106Q150 132 220 106V86Z" fill="#f6d68e"/><ellipse cx="150" cy="86" rx="70" ry="18" fill="#d98a38"/><path d="M118 84Q150 70 186 86Q190 112 180 114Q172 112 172 98Q140 104 118 84Z" fill="#8f4310"/><path d="M134 70l28-6 10 14-28 7z" fill="#fff0a0"/>'],
+['ナポリタン','ごはん',880,'ケチャップをよく炒めた、もちもちの太麺。','<path d="M74 134Q82 76 150 72T226 134Q150 158 74 134Z" fill="#e8602c"/><g fill="none" stroke="#ffa564" stroke-width="6" stroke-linecap="round"><path d="M92 128Q112 84 156 92T206 124"/><path d="M112 134Q136 100 174 108T200 134"/><path d="M106 106Q134 78 178 86"/></g><g fill="#3d8f3a"><rect x="116" y="96" width="24" height="8" rx="4" transform="rotate(-24 128 100)"/><rect x="174" y="104" width="24" height="8" rx="4" transform="rotate(30 186 108)"/></g><circle cx="152" cy="118" r="10" fill="#c23a45"/>'],
+['たまごサンド','ごはん',620,'厚焼きたまごを、からしマヨネーズで。','<g id="s"><path d="M70 134L112 62Q124 56 132 66L160 136Z" fill="#fff6e2"/><path d="M80 134L118 76L146 136Z" fill="#ffd23e"/><path d="M70 134L112 62L118 60L80 134Z" fill="#c98542"/></g><g transform="translate(70 4)"><path d="M70 134L112 62Q124 56 132 66L160 136Z" fill="#fff6e2"/><path d="M80 134L118 76L146 136Z" fill="#ffd23e"/><path d="M70 134L112 62L118 60L80 134Z" fill="#c98542"/></g>'.replace(' id="s"','')],
+['ネルドリップ珈琲','のみもの',520,'深煎り。布でゆっくり落とした、とろりとした一杯。','<path d="M206 84Q244 82 236 108Q228 126 196 120" fill="none" stroke="#fff" stroke-width="11"/><path d="M92 74H210Q210 138 172 142H130Q92 138 92 74Z" fill="#fff"/><path d="M182 74H210Q210 138 172 142H156Q184 128 182 74Z" fill="#d5dee8"/><ellipse cx="151" cy="75" rx="59" ry="14" fill="#fff"/><ellipse cx="151" cy="77" rx="51" ry="10" fill="#4a2110"/><path d="M134 52q-9-12 0-22t0-18M166 52q-9-12 0-22t0-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'],
+['ミルクセーキ','のみもの',560,'卵と牛乳と砂糖だけ。氷ごとシェイクします。','<path d="M172 14L156 120" stroke="#d9213b" stroke-width="8" stroke-linecap="round"/><path d="M112 40H188L176 136Q150 148 124 136Z" fill="#ffeeb0"/><path d="M168 40H188L176 136Q168 141 158 143Z" fill="#ebcf7c"/><path d="M110 44Q108 24 130 28Q148 8 166 26Q192 22 190 44Q150 56 110 44Z" fill="#fff"/><path d="M124 62l7 58" stroke="#fff" stroke-width="6" stroke-linecap="round"/>']];
+const H=['11:00〜18:00','11:00〜19:00','11:00〜19:00','','11:00〜19:00','11:00〜21:00','10:00〜21:00'], D='日月火水木金土';
+
+const start=saved=>{
+  let old;try{old=JSON.parse(localStorage.getItem('shuwa'))}catch{}
+  const s=Object.assign({f:0,t:['ice','cherry','straw'],z:2,cat:'すべて',cart:[]},old,saved);
+  const save=()=>{try{localStorage.setItem('shuwa',JSON.stringify(s))}catch{}};
+  window.claude?.hot?.snapshot?.(()=>s);
+  const sodaPrice=()=>580+T.reduce((n,[k,,p])=>n+(s.t.includes(k)?p:0),0);
+
+  const soda=()=>{
+    const f=F[s.f],r=document.documentElement.style;
+    ['--a','--b','--bgL','--bgD'].forEach((k,i)=>r.setProperty(k,f[i+1]));
+    document.querySelectorAll('#flavors button').forEach((b,i)=>b.setAttribute('aria-pressed',i===s.f));
+    document.querySelectorAll('#tops button').forEach((b,i)=>b.setAttribute('aria-pressed',s.t.includes(T[i][0])));
+    T.forEach(([k])=>$(k).style.display=s.t.includes(k)?'':'none');
+    // アイスなしのときは、さくらんぼを水面に浮かべる
+    $('cherry').setAttribute('transform',s.t.includes('ice')?'':'translate(0 112)');
+    $('fizz').value=s.z;$('fizzName').textContent=Z[s.z];$('price').textContent=yen(sodaPrice());save();
+  };
+  const bubbles=(n=[0,9,22,44][s.z])=>$('bubs').innerHTML=Array.from({length:n},()=>`<circle class="bub" cx="${140+Math.random()*160}" cy="${505-Math.random()*20}" r="${2+Math.random()*5}" style="--t:${(1.6+Math.random()*2.6).toFixed(2)}s;--d:-${(Math.random()*4).toFixed(2)}s"/>`).join('');
+  const menu=()=>{
+    $('cats').innerHTML=['すべて','あまいもの','ごはん','のみもの'].map(c=>`<button data-c="${c}" aria-pressed="${c===s.cat}">${c}</button>`).join('');
+    $('list').innerHTML=M.map((m,i)=>s.cat==='すべて'||s.cat===m[1]?`<article><svg viewBox="0 0 300 185" aria-hidden="true">${plate+m[4]}</svg><h3>${m[0]}</h3><p>${m[3]}</p><div class="row"><b>${yen(m[2])}</b><button data-i="${i}" aria-label="${m[0]}をトレイに載せる">載せる</button></div></article>`:'').join('');
+  };
+  const tray=()=>{
+    const n=s.cart.reduce((a,c)=>a+c.q,0);
+    $('count').textContent=n?` ${n}`:'';$('total').textContent=yen(s.cart.reduce((a,c)=>a+c.q*c.p,0));
+    $('order').hidden=$('clear').hidden=!n;
+    const ul=$('items');ul.replaceChildren(...s.cart.map((c,i)=>{
+      const li=document.createElement('li');
+      li.innerHTML=`<span><b></b><small></small></span><span class="qty"><button data-i="${i}" data-d="-1" aria-label="ひとつ減らす">−</button><b>${c.q}</b><button data-i="${i}" data-d="1" aria-label="ひとつ増やす">＋</button></span>`;
+      li.querySelector('b').textContent=c.n;li.querySelector('small').textContent=(c.o?c.o+'、':'')+yen(c.p);return li}));
+    if(!n)ul.innerHTML='<li>まだ空っぽです。ソーダを作るか、メニューから選んでください。</li>';
+    save();
+  };
+  const add=(n,o,p)=>{const c=s.cart.find(c=>c.n===n&&c.o===o);c?c.q++:s.cart.push({n,o,p,q:1});$('msg').textContent='';tray()};
+  const flash=b=>{const t=b.dataset.t??=b.textContent;b.textContent='載せました';clearTimeout(b.k);b.k=setTimeout(()=>b.textContent=t,900)};
+
+  $('flavors').innerHTML=F.map(f=>`<button><i style="background:${f[2]}"></i>${f[0]}</button>`).join('');
+  $('tops').innerHTML=T.map(t=>`<button>${t[1]}${t[2]?' +'+t[2]+'円':''}</button>`).join('');
+  document.querySelectorAll('#flavors button').forEach((b,i)=>b.onclick=()=>{s.f=i;soda()});
+  document.querySelectorAll('#tops button').forEach((b,i)=>b.onclick=()=>{const k=T[i][0];s.t=s.t.includes(k)?s.t.filter(x=>x!==k):[...s.t,k];soda()});
+  $('fizz').oninput=e=>{s.z=+e.target.value;soda();bubbles()};
+  let calm;
+  $('glass').onclick=()=>{const c=$('cup');c.classList.remove('wob');c.getBoundingClientRect();c.classList.add('wob');bubbles(80);clearTimeout(calm);calm=setTimeout(()=>bubbles(),1800)};
+  $('addSoda').onclick=e=>{add(F[s.f][0]+'ソーダ',[...T.filter(t=>s.t.includes(t[0])).map(t=>t[1]),'炭酸'+Z[s.z]].join('・'),sodaPrice());flash(e.target)};
+  $('cats').onclick=e=>{const c=e.target.dataset.c;if(c){s.cat=c;menu();save();$('cats').querySelector(`[data-c="${c}"]`).focus()}};
+  $('list').onclick=e=>{const b=e.target.closest('button');if(b){const m=M[b.dataset.i];add(m[0],'',m[2]);flash(b)}};
+  $('items').onclick=e=>{const {i,d}=e.target.dataset;if(d){const c=s.cart[i];c.q+=+d;if(c.q<1)s.cart.splice(i,1);tray();$('items').querySelector(`[data-i="${i}"][data-d="${d}"]`)?.focus()}};
+  $('clear').onclick=()=>{s.cart=[];tray();$('msg').textContent='トレイを空にしました。'};
+  $('order').onclick=()=>{s.cart=[];tray();$('msg').textContent='ありがとうございます。サンプルサイトなので、実際の注文は送られていません。'};
+
+  const now=new Date(),d=now.getDay(),h=H[d].match(/\d+(?=:)/g),on=h&&now.getHours()>=+h[0]&&now.getHours()<+h[1];
+  $('open').textContent=!h?'今日はお休みです。':on?`ただいま営業中。${h[1]}時まで。`:now.getHours()<+h[0]?`今日は${h[0]}時に開きます。`:'今日はもう閉店しました。';
+  $('hrs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="${i===d?'now':''}"><b>${D[i]}</b><span>${H[i]||'お休み'}</span></div>`).join('');
+  soda();bubbles();menu();tray();
+};
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
