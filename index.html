@@ -92,7 +92,8 @@ input[type=range]{width:100%;max-width:340px;height:44px;accent-color:var(--red)
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}
 #menu .opts button{background:var(--bg)}#menu .opts button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 24px}
-#list svg{display:block;width:100%;background:var(--bg);border-radius:22px;transition:background .5s;margin-bottom:12px}
+.pic{position:relative;aspect-ratio:300/185;background:var(--bg);border-radius:22px;overflow:hidden;transition:background .5s;margin-bottom:12px}
+.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}.row b{font-size:20px}
 .row button{background:var(--ink);color:var(--card)}
 </style>
@@ -129,13 +130,14 @@ const F=[['ブルーハワイ','#5fd0f2','#0a74c4','#8fdcf5','#0b3a55'],['いち
 const T=[['ice','バニラアイス',120],['cherry','さくらんぼ',50],['cookie','ウエハース',60],['straw','ストロー',0]];
 const Z=['なし','微炭酸','ふつう','強炭酸'];
 const plate='<ellipse cx="150" cy="150" rx="112" ry="24" fill="#14233d" opacity=".15"/><ellipse cx="150" cy="142" rx="110" ry="24" fill="#fff"/><ellipse cx="150" cy="139" rx="82" ry="15" fill="#e3e9f0"/>';
+// メニュー：[名前, 分類, 価格, 説明, 写真がないときのイラスト, 写真のパス]
 const M=[
-['固めプリン','あまいもの',480,'たまご多め。スプーンが立つくらいの固さ。','<path d="M108 70H192L212 136Q150 156 88 136Z" fill="#f8cf62"/><path d="M176 70H192L212 136Q198 143 180 146Z" fill="#dda63a"/><path d="M106 72Q150 52 194 72L199 92Q188 104 178 90Q166 112 152 92Q138 106 126 91Q112 104 101 90Z" fill="#7a3510"/><circle cx="150" cy="54" r="12" fill="#d9213b"/>'],
-['ホットケーキ','あまいもの',650,'注文が入ってから焼く二段重ね。焼き時間は約15分。','<path d="M76 112V132Q150 158 224 132V112Z" fill="#f6d68e"/><ellipse cx="150" cy="112" rx="74" ry="19" fill="#c97a2e"/><path d="M80 86V106Q150 132 220 106V86Z" fill="#f6d68e"/><ellipse cx="150" cy="86" rx="70" ry="18" fill="#d98a38"/><path d="M118 84Q150 70 186 86Q190 112 180 114Q172 112 172 98Q140 104 118 84Z" fill="#8f4310"/><path d="M134 70l28-6 10 14-28 7z" fill="#fff0a0"/>'],
-['ナポリタン','ごはん',880,'ケチャップをよく炒めた、もちもちの太麺。','<path d="M74 134Q82 76 150 72T226 134Q150 158 74 134Z" fill="#e8602c"/><g fill="none" stroke="#ffa564" stroke-width="6" stroke-linecap="round"><path d="M92 128Q112 84 156 92T206 124"/><path d="M112 134Q136 100 174 108T200 134"/><path d="M106 106Q134 78 178 86"/></g><g fill="#3d8f3a"><rect x="116" y="96" width="24" height="8" rx="4" transform="rotate(-24 128 100)"/><rect x="174" y="104" width="24" height="8" rx="4" transform="rotate(30 186 108)"/></g><circle cx="152" cy="118" r="10" fill="#c23a45"/>'],
-['たまごサンド','ごはん',620,'厚焼きたまごを、からしマヨネーズで。','<g id="s"><path d="M70 134L112 62Q124 56 132 66L160 136Z" fill="#fff6e2"/><path d="M80 134L118 76L146 136Z" fill="#ffd23e"/><path d="M70 134L112 62L118 60L80 134Z" fill="#c98542"/></g><g transform="translate(70 4)"><path d="M70 134L112 62Q124 56 132 66L160 136Z" fill="#fff6e2"/><path d="M80 134L118 76L146 136Z" fill="#ffd23e"/><path d="M70 134L112 62L118 60L80 134Z" fill="#c98542"/></g>'.replace(' id="s"','')],
-['ネルドリップ珈琲','のみもの',520,'深煎り。布でゆっくり落とした、とろりとした一杯。','<path d="M206 84Q244 82 236 108Q228 126 196 120" fill="none" stroke="#fff" stroke-width="11"/><path d="M92 74H210Q210 138 172 142H130Q92 138 92 74Z" fill="#fff"/><path d="M182 74H210Q210 138 172 142H156Q184 128 182 74Z" fill="#d5dee8"/><ellipse cx="151" cy="75" rx="59" ry="14" fill="#fff"/><ellipse cx="151" cy="77" rx="51" ry="10" fill="#4a2110"/><path d="M134 52q-9-12 0-22t0-18M166 52q-9-12 0-22t0-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'],
-['ミルクセーキ','のみもの',560,'卵と牛乳と砂糖だけ。氷ごとシェイクします。','<path d="M172 14L156 120" stroke="#d9213b" stroke-width="8" stroke-linecap="round"/><path d="M112 40H188L176 136Q150 148 124 136Z" fill="#ffeeb0"/><path d="M168 40H188L176 136Q168 141 158 143Z" fill="#ebcf7c"/><path d="M110 44Q108 24 130 28Q148 8 166 26Q192 22 190 44Q150 56 110 44Z" fill="#fff"/><path d="M124 62l7 58" stroke="#fff" stroke-width="6" stroke-linecap="round"/>']];
+['固めプリン','あまいもの',480,'たまご多め。スプーンが立つくらいの固さ。','<path d="M108 70H192L212 136Q150 156 88 136Z" fill="#f8cf62"/><path d="M176 70H192L212 136Q198 143 180 146Z" fill="#dda63a"/><path d="M106 72Q150 52 194 72L199 92Q188 104 178 90Q166 112 152 92Q138 106 126 91Q112 104 101 90Z" fill="#7a3510"/><circle cx="150" cy="54" r="12" fill="#d9213b"/>','img/menu1.jpg'],
+['ホットケーキ','あまいもの',650,'注文が入ってから焼く二段重ね。焼き時間は約15分。','<path d="M76 112V132Q150 158 224 132V112Z" fill="#f6d68e"/><ellipse cx="150" cy="112" rx="74" ry="19" fill="#c97a2e"/><path d="M80 86V106Q150 132 220 106V86Z" fill="#f6d68e"/><ellipse cx="150" cy="86" rx="70" ry="18" fill="#d98a38"/><path d="M118 84Q150 70 186 86Q190 112 180 114Q172 112 172 98Q140 104 118 84Z" fill="#8f4310"/><path d="M134 70l28-6 10 14-28 7z" fill="#fff0a0"/>','img/menu2.jpg'],
+['ナポリタン','ごはん',880,'ケチャップをよく炒めた、もちもちの太麺。','<path d="M74 134Q82 76 150 72T226 134Q150 158 74 134Z" fill="#e8602c"/><g fill="none" stroke="#ffa564" stroke-width="6" stroke-linecap="round"><path d="M92 128Q112 84 156 92T206 124"/><path d="M112 134Q136 100 174 108T200 134"/><path d="M106 106Q134 78 178 86"/></g><g fill="#3d8f3a"><rect x="116" y="96" width="24" height="8" rx="4" transform="rotate(-24 128 100)"/><rect x="174" y="104" width="24" height="8" rx="4" transform="rotate(30 186 108)"/></g><circle cx="152" cy="118" r="10" fill="#c23a45"/>','img/menu3.jpg'],
+['たまごサンド','ごはん',620,'厚焼きたまごを、からしマヨネーズで。','<g id="s"><path d="M70 134L112 62Q124 56 132 66L160 136Z" fill="#fff6e2"/><path d="M80 134L118 76L146 136Z" fill="#ffd23e"/><path d="M70 134L112 62L118 60L80 134Z" fill="#c98542"/></g><g transform="translate(70 4)"><path d="M70 134L112 62Q124 56 132 66L160 136Z" fill="#fff6e2"/><path d="M80 134L118 76L146 136Z" fill="#ffd23e"/><path d="M70 134L112 62L118 60L80 134Z" fill="#c98542"/></g>'.replace(' id="s"',''),'img/menu4.jpg'],
+['ネルドリップ珈琲','のみもの',520,'深煎り。布でゆっくり落とした、とろりとした一杯。','<path d="M206 84Q244 82 236 108Q228 126 196 120" fill="none" stroke="#fff" stroke-width="11"/><path d="M92 74H210Q210 138 172 142H130Q92 138 92 74Z" fill="#fff"/><path d="M182 74H210Q210 138 172 142H156Q184 128 182 74Z" fill="#d5dee8"/><ellipse cx="151" cy="75" rx="59" ry="14" fill="#fff"/><ellipse cx="151" cy="77" rx="51" ry="10" fill="#4a2110"/><path d="M134 52q-9-12 0-22t0-18M166 52q-9-12 0-22t0-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>','img/menu5.jpg'],
+['ミルクセーキ','のみもの',560,'卵と牛乳と砂糖だけ。氷ごとシェイクします。','<path d="M172 14L156 120" stroke="#d9213b" stroke-width="8" stroke-linecap="round"/><path d="M112 40H188L176 136Q150 148 124 136Z" fill="#ffeeb0"/><path d="M168 40H188L176 136Q168 141 158 143Z" fill="#ebcf7c"/><path d="M110 44Q108 24 130 28Q148 8 166 26Q192 22 190 44Q150 56 110 44Z" fill="#fff"/><path d="M124 62l7 58" stroke="#fff" stroke-width="6" stroke-linecap="round"/>','img/menu6.jpg']];
 const H=['11:00〜18:00','11:00〜19:00','11:00〜19:00','','11:00〜19:00','11:00〜21:00','10:00〜21:00'], D='日月火水木金土';
 
 const start=saved=>{
@@ -158,7 +160,7 @@ const start=saved=>{
   const bubbles=(n=[0,9,22,44][s.z])=>$('bubs').innerHTML=Array.from({length:n},()=>`<circle class="bub" cx="${140+Math.random()*160}" cy="${505-Math.random()*20}" r="${2+Math.random()*5}" style="--t:${(1.6+Math.random()*2.6).toFixed(2)}s;--d:-${(Math.random()*4).toFixed(2)}s"/>`).join('');
   const menu=()=>{
     $('cats').innerHTML=['すべて','あまいもの','ごはん','のみもの'].map(c=>`<button data-c="${c}" aria-pressed="${c===s.cat}">${c}</button>`).join('');
-    $('list').innerHTML=M.map((m,i)=>s.cat==='すべて'||s.cat===m[1]?`<article><svg viewBox="0 0 300 185" aria-hidden="true">${plate+m[4]}</svg><h3>${m[0]}</h3><p>${m[3]}</p><div class="row"><b>${yen(m[2])}</b><button data-i="${i}" aria-label="${m[0]}をトレイに載せる">載せる</button></div></article>`:'').join('');
+    $('list').innerHTML=M.map((m,i)=>s.cat==='すべて'||s.cat===m[1]?`<article><div class="pic"><svg viewBox="0 0 300 185" aria-hidden="true">${plate+m[4]}</svg><img src="${m[5]}" alt=""></div><h3>${m[0]}</h3><p>${m[3]}</p><div class="row"><b>${yen(m[2])}</b><button data-i="${i}" aria-label="${m[0]}をトレイに載せる">載せる</button></div></article>`:'').join('');
   };
   const tray=()=>{
     const n=s.cart.reduce((a,c)=>a+c.q,0);
@@ -183,6 +185,8 @@ const start=saved=>{
   $('glass').onclick=()=>{const c=$('cup');c.classList.remove('wob');c.getBoundingClientRect();c.classList.add('wob');bubbles(80);clearTimeout(calm);calm=setTimeout(()=>bubbles(),1800)};
   $('addSoda').onclick=e=>{add(F[s.f][0]+'ソーダ',[...T.filter(t=>s.t.includes(t[0])).map(t=>t[1]),'炭酸'+Z[s.z]].join('・'),sodaPrice());flash(e.target)};
   $('cats').onclick=e=>{const c=e.target.dataset.c;if(c){s.cat=c;menu();save();$('cats').querySelector(`[data-c="${c}"]`).focus()}};
+  // 写真が見つからないときは<img>を消して、下のイラストを見せる（errorは伝播しないのでcaptureで拾う）
+  $('list').addEventListener('error',e=>e.target.remove(),true);
   $('list').onclick=e=>{const b=e.target.closest('button');if(b){const m=M[b.dataset.i];add(m[0],'',m[2]);flash(b)}};
   $('items').onclick=e=>{const {i,d}=e.target.dataset;if(d){const c=s.cart[i];c.q+=+d;if(c.q<1)s.cart.splice(i,1);tray();$('items').querySelector(`[data-i="${i}"][data-d="${d}"]`)?.focus()}};
   $('clear').onclick=()=>{s.cart=[];tray();$('msg').textContent='トレイを空にしました。'};
